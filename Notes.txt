@@ -7,6 +7,21 @@ To run the FlaskServer:
 Running on http://127.0.0.1:5000
 
 
+Database notes ------------------------
+don't save app.db in git (see .gitignore)
+DO manage the migration folder
+
+flask db init     (only at the beginning)
+
+flask db migrate -m "comment"
+
+flask db upgrade (run this to create the local copy for development)
+
+
+
+
+Access Point notes --------------------
+
 I used the legacy 32-bit lite image for Raspberry Pi 3B+
 When seting up the image I left the wifi portion blank.
 To setup the wifi I used nmtui
