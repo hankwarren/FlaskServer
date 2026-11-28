@@ -1,5 +1,7 @@
 pycache/
 *.py[cod]
 *$py.class
-.so
-.db
+*.so
+*.db
+.venv/
+venv/

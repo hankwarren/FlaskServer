@@ -1,8 +1,8 @@
-"""user, trip tables
+"""initial migrate stuff
 
-Revision ID: 1c94ee02132b
+Revision ID: 03f02e3ac3bb
 Revises: 
-Create Date: 2026-11-08 19:58:29.778111
+Create Date: 2026-11-28 14:38:56.565066
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '1c94ee02132b'
+revision = '03f02e3ac3bb'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -23,6 +23,8 @@ def upgrade():
     sa.Column('username', sa.String(length=64), nullable=False),
     sa.Column('email', sa.String(length=120), nullable=False),
     sa.Column('password_hash', sa.String(length=256), nullable=True),
+    sa.Column('about_me', sa.String(length=140), nullable=True),
+    sa.Column('last_seen', sa.DateTime(), nullable=True),
     sa.PrimaryKeyConstraint('id')
     )
     with op.batch_alter_table('user', schema=None) as batch_op:
