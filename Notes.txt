@@ -13,6 +13,11 @@ To setup the wifi I used nmtui
 
     Add a connection ("Hotspot"). There will then be 2 connections; 1 for eth0 2 for wlan0
 
+I need to use a separate virtual environment for the Flask app.
+
+The general venv is at c:\Users\Hank\venv
+    venv\scripts\activate
+
 
 apt update 
 apt install dnsmasq -y
