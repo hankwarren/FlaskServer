@@ -6,6 +6,10 @@ To run the FlaskServer:
 
 Running on http://127.0.0.1:5000
 
+On the device:
+    flask run --host=0.0.0.0
+
+
 
 Database notes ------------------------
 don't save app.db in git (see .gitignore)
@@ -13,11 +17,14 @@ DO manage the migration folder
 
 flask db init     (only at the beginning)
 
-flask db migrate -m "comment"
+flask db migrate -m "comment" (after making a change to the db)
+
 
 flask db upgrade (run this to create the local copy for development)
 
 
+installed sqlite3 to use as debug tool
+    sudo apt install sqlite3
 
 
 Access Point notes --------------------
@@ -75,3 +82,15 @@ The final step was setting the country code: US
 
 nmcli connection up "Hotspot"
 
+Need to address actual deployment. The built-in flask server is for development
+purposes only. Use gunicorn??
+
+    gunicorn --bind=0.0.0.0:5000 app:app
+
+   Do I really need this for my immediate purposes?
+
+
+   Until then:
+    flask run --host=0.0.0.0
+
+    
