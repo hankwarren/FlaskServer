@@ -9,9 +9,19 @@ from app import login
 from hashlib import md5
 
 
+followers = sa.Table(
+    'followers',
+    db.metadata,
+    sa.Column('follower_id', sa.Integer, sa.ForeignKey('user.id'),
+              primary_key=True),
+    sa.Column('followed_id', sa.Integer, sa.ForeignKey('user.id'),
+              primary_key=True)
+)
+
 @login.user_loader
 def load_user(id):
     return db.session.get(User, int(id))
+
 
 class User(UserMixin, db.Model):
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
@@ -22,6 +32,54 @@ class User(UserMixin, db.Model):
     about_me: so.Mapped[Optional[str]] = so.mapped_column(sa.String(140))
     last_seen: so.Mapped[Optional[datetime]] = so.mapped_column(
         default=lambda: datetime.now(timezone.utc))
+
+    following: so.WriteOnlyMapped['User'] = so.relationship(
+        secondary=followers, primaryjoin=id == followers.c.follower_id,
+        secondaryjoin=id == followers.c.followed_id,
+        back_populates='followers'
+    )
+    followers: so.WriteOnlyMapped['User'] = so.relationship(
+        secondary=followers, primaryjoin=id == followers.c.followed_id,
+        secondaryjoin=id == followers.c.follower_id,
+        back_populates='following'
+    )
+
+    def follow(self, user):
+        if not self.is_following(user):
+            self.following.add(user)
+
+    def unfollow(self, user):
+        if self.is_following(user):
+            self.following.remove(user)
+
+    def is_following(self, user):
+        query = self.following.select().where(User.id == user.id)
+        return db.session.scalar(query) is not None
+
+    def followers_count(self):
+        query = sa.select(sa.func.count()).select_from(
+            self.followers.select().subquery())
+        return db.session.scalar(query)
+
+    def following_count(self):
+        query = sa.select(sa.func.count()).select_from(
+            self.following.select().subquery())
+        return db.session.scalar(query)
+
+    def following_trips(self):
+        Driver = so.aliased(User)
+        Follower = so.aliased(User)
+        return (
+            sa.select(Trip)
+            .join(Trip.driver.of_type(Driver))
+            .join(Driver.followers.of_type(Follower), isouter=True)
+            .where(sa.or_(
+                Follower.id == self.id,
+                Driver.id == self.id,
+            ))
+            .group_by(Trip)
+            .order_by(Trip.timestamp.desc())
+        )
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -41,6 +99,7 @@ class User(UserMixin, db.Model):
 class Trip(db.Model):
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     duration: so.Mapped[int | None] = so.mapped_column()
+    comment: so.Mapped[str] = so.mapped_column(sa.String(140))
     timestamp: so.Mapped[datetime] = so.mapped_column(
         index=True, default=lambda: datetime.now(timezone.utc))
     user_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(User.id), index=True)
@@ -49,3 +108,4 @@ class Trip(db.Model):
 
     def __repr__(self):
         return '<Trip {}>'.format(self.body)
+

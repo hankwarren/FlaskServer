@@ -26,6 +26,10 @@ flask db upgrade (run this to create the local copy for development)
 installed sqlite3 to use as debug tool
     sudo apt install sqlite3
 
+To clean the database (start over)
+flask db downgrade base
+flask db upgrade
+
 
 Access Point notes --------------------
 
