@@ -2,10 +2,20 @@
 
 {% block content %}
     <h1>Hi, {{ current_user.username }}!</h1>
-
+    <form action="" method="post">
+        {{ form.hidden_tag() }}
+        <p>
+            {{ form.trip.label }}<br>
+            {{ form.trip(cols=32, rows=4) }}<br>
+            {% for error in form.trip.errors %}
+            <span style="color: red;">[{{ error }}]</span>
+            {% endfor %}
+        </p>
+        <p>{{ form.submit() }}</p>
+    </form>
     {% for trip in trips %}
-        <div><p>{{ trip.driver.username }} 
-                drove at {{ trip.time }} 
-                for {{ trip.duration }} </p></div>
+    <p>
+    {{ trip.author.username }} says: <b>{{ trip.comment }}</b>
+    </p>
     {% endfor %}
 {% endblock %}

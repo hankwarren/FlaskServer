@@ -6,7 +6,8 @@ import sqlalchemy as sa
 from app import app, db 
 from app.models import User
 from app.forms import LoginForm, RegistrationForm, EditProfileForm
-from app.forms import EmptyForm
+from app.forms import EmptyForm, TripForm
+from app.models import Trip
 from datetime import datetime, timezone
 
 @app.before_request
@@ -16,26 +17,20 @@ def before_request():
         db.session.commit() 
 
 
-
-@app.route('/')
-@app.route('/index')
+@app.route('/', methods=['GET', 'POST'])
+@app.route('/index', methods=['GET', 'POST'])
 @login_required
 def index():
-    trips = [
-        {
-            'driver': {'username': 'Hank'},
-            'duration': '20 seconds',
-            'time': '12:00 am'
-        },
-        {
-            'driver': {'username': 'Hank'},
-            'duration': '30 seconds',
-            'time': '1:00 am'
-        }
+    form = TripForm()
+    if form.validate_on_submit():
+        trip = Trip(body=form.trip.data, driver=current_user)
+        db.session.add(trip)
+        db.session.commit()
+        flash('Your trip is now live!')
+        return redirect(url_for('index'))
 
-    ]
-    return render_template('index.html', title='Home', trips=trips)
-
+    trips = db.session.scalars(current_user.following_trips()).all()
+    return render_template("index.html", title='Home Page', form=form, trips=trips)
 
 
 @app.route('/profile')
