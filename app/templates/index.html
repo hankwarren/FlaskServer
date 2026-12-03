@@ -2,6 +2,7 @@
 
 {% block content %}
     <h1>Hi, {{ current_user.username }}!</h1>
+    {% if from %}
     <form action="" method="post">
         {{ form.hidden_tag() }}
         <p>
@@ -13,9 +14,9 @@
         </p>
         <p>{{ form.submit() }}</p>
     </form>
+    {% endif %}
+
     {% for trip in trips %}
-    <p>
-    {{ trip.author.username }} says: <b>{{ trip.comment }}</b>
-    </p>
+        {% include "_trip.html" %}
     {% endfor %}
 {% endblock %}

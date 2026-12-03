@@ -153,3 +153,9 @@ def unfollow(username):
     else:
         return redirect(url_for('index'))
 
+@app.route('/explore')
+@login_required
+def explore():
+    query = sa.select(Trip).order_by(Trip.timestamp.desc())
+    trips = db.session.scalars(query).all()
+    return render_template('index.html', title='Explore', trips=trips)

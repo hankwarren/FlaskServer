@@ -1,6 +1,11 @@
- <table>
-    <tr valign="top">
-        <td><img src="{{ trip.driver.avatar(36) }}"></td>
-        <td>{{ trip.driver.username }} drove:<br>{{ trip.body }}</td>
-    </tr>
+<table>
+<tr valign="top">
+    <td><img src="{{ trip.driver.avatar(36) }}"></td>
+    <td>
+        <a href="{{ url_for('user', username=trip.driver.username) }}">
+        {{ trip.driver.username }}
+        </a>
+        drove:<br>{{ trip.comment }}
+    </td>
+</tr>
 </table>
