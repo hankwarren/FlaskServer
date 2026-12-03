@@ -29,8 +29,10 @@ def index():
         flash('Your trip is now live!')
         return redirect(url_for('index'))
 
-    trips = db.session.scalars(current_user.following_trips()).all()
-    return render_template("index.html", title='Home Page', form=form, trips=trips)
+    page = request.args.get('page', 1, type=int)
+    trips = db.paginate(current_user.following_trips(), page=page,
+                        per_page=app.config['POSTS_PER_PAGE'], error_out=False)
+    return render_template('index.html', title='Home', form=form, trips=trips.items)
 
 
 @app.route('/profile')
@@ -153,9 +155,11 @@ def unfollow(username):
     else:
         return redirect(url_for('index'))
 
+
 @app.route('/explore')
 @login_required
 def explore():
+    page = request.args.get('page', 1, type=int)
     query = sa.select(Trip).order_by(Trip.timestamp.desc())
-    trips = db.session.scalars(query).all()
-    return render_template('index.html', title='Explore', trips=trips)
+    trips = db.paginate(query, page=page, per_page=app.config['TRIPS_PER_PAGE'], error_out=False)
+    return render_template("index.html", title='Explore', trips=trips.items)
