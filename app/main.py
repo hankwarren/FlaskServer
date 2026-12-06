@@ -31,7 +31,7 @@ def index():
 
     page = request.args.get('page', 1, type=int)
     trips = db.paginate(current_user.following_trips(), page=page,
-                        per_page=app.config['POSTS_PER_PAGE'], error_out=False)
+                        per_page=app.config['TRIPS_PER_PAGE'], error_out=False)
 
     next_url = url_for('index', page=trips.next_num) \
         if trips.has_next else None
@@ -101,7 +101,7 @@ def user(username):
     page = request.args.get('page', 1, type=int)
     query = user.trips.select().order_by(Trip.timestamp.desc())
     trips = db.paginate(query, page=page,
-                        per_page=app.config['POSTS_PER_PAGE'],
+                        per_page=app.config['TRIPS_PER_PAGE'],
                         error_out=False)
     next_url = url_for('user', username=user.username, page=trips.next_num) \
         if trips.has_next else None
