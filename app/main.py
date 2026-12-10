@@ -6,7 +6,7 @@ import sqlalchemy as sa
 from app import app, db 
 from app.models import User
 from app.forms import LoginForm, RegistrationForm, EditProfileForm
-from app.forms import EmptyForm, TripForm
+from app.forms import EmptyForm, TripForm, ResetPasswordRequestForm, ResetPasswordForm
 from app.models import Trip
 from datetime import datetime, timezone
 
@@ -23,7 +23,7 @@ def before_request():
 def index():
     form = TripForm()
     if form.validate_on_submit():
-        trip = Trip(body=form.trip.data, driver=current_user)
+        trip = Trip(comment=form.trip.data, driver=current_user)
         db.session.add(trip)
         db.session.commit()
         flash('Your trip is now live!')
@@ -31,7 +31,7 @@ def index():
 
     page = request.args.get('page', 1, type=int)
     trips = db.paginate(current_user.following_trips(), page=page,
-                        per_page=app.config['POSTS_PER_PAGE'], error_out=False)
+                        per_page=app.config['TRIPS_PER_PAGE'], error_out=False)
 
     next_url = url_for('index', page=trips.next_num) \
         if trips.has_next else None
@@ -93,6 +93,38 @@ def register():
     return render_template('register.html', title='Register', form=form)
 
 
+@app.route('/reset_password_request', methods=['GET', 'POST'])
+def reset_password_request():
+    if current_user.is_authenticated:
+        return redirect(url_for('index'))
+    form = ResetPasswordRequestForm()
+    if form.validate_on_submit():
+        user = db.session.scalar(
+            sa.select(User).where(User.email == form.email.data))
+        if user:
+            send_password_reset_email(user)
+        flash('Check your email for the instructions to reset your password')
+        return redirect(url_for('login'))
+    return render_template('reset_password_request.html',
+                           title='Reset Password', form=form)
+
+
+@app.route('/reset_password/<token>', methods=['GET', 'POST'])
+def reset_password(token):
+    if current_user.is_authenticated:
+        return redirect(url_for('index'))
+    user = User.verify_reset_password_token(token)
+    if not user:
+        return redirect(url_for('index'))
+    form = ResetPasswordForm()
+    if form.validate_on_submit():
+        user.set_password(form.password.data)
+        db.session.commit()
+        flash('Your password has been reset.')
+        return redirect(url_for('login'))
+    return render_template('reset_password.html', form=form)
+
+
 
 @app.route('/user/<username>')
 @login_required
@@ -101,7 +133,7 @@ def user(username):
     page = request.args.get('page', 1, type=int)
     query = user.trips.select().order_by(Trip.timestamp.desc())
     trips = db.paginate(query, page=page,
-                        per_page=app.config['POSTS_PER_PAGE'],
+                        per_page=app.config['TRIPS_PER_PAGE'],
                         error_out=False)
     next_url = url_for('user', username=user.username, page=trips.next_num) \
         if trips.has_next else None
