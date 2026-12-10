@@ -9,6 +9,13 @@ Running on http://127.0.0.1:5000
 On the device:
     flask run --host=0.0.0.0
 
+powershell;
+    $env:CAMERA = "pi"
+    $env:CAMERA = "opencv"
+
+
+To use the apt installed packages (like opencv)
+    python -m venv --system-site-packages .venv
 
 
 Database notes ------------------------
