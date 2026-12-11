@@ -18,6 +18,8 @@ migrate = Migrate(app, db)
 login = LoginManager(app)
 login.login_view = 'login'
 
+mail = Mail(app)
+
 moment = Moment(app)
 
 
