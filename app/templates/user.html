@@ -31,9 +31,10 @@
             </td>
         </tr>
     </table>
-    {% for post in posts %}
-        {% include '_post.html' %}
+    {% for trip in trips %}
+        {% include '_trip.html' %}
     {% endfor %}
+
     <nav aria-label="Post navigation">
         <ul class="pagination">
             <li class="page-item{% if not prev_url %} disabled{% endif %}">
