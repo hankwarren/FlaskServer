@@ -1,5 +1,5 @@
 from flask import flash, render_template, request
-from flask import redirect, url_for
+from flask import redirect, url_for, jsonify
 from urllib.parse import urlsplit
 from flask_login import current_user, login_user, logout_user, login_required
 import sqlalchemy as sa
@@ -27,6 +27,9 @@ def index():
         db.session.add(trip)
         db.session.commit()
         flash('Your trip is now live!')
+        trip_data = { "tripid": 27,
+                     "next": form.trip.data}
+        motor_queue.put(jsonify(trip_data))
         return redirect(url_for('index'))
 
     page = request.args.get('page', 1, type=int)
